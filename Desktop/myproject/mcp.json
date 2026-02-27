@@ -1,0 +1,65 @@
+{
+    "inputs": [
+        {
+            "id": "github_token",
+            "type": "promptString",
+            "description": "GitHub Personal Access Token (needs repo + read:packages scope)",
+            "password": true
+        },
+        {
+            "id": "figma_api_key",
+            "type": "promptString",
+            "description": "Figma API Key (from figma.com → Account Settings → Personal access tokens)",
+            "password": true
+        }
+    ],
+    "servers": {
+        "aileronmcpserver": {
+            "type": "stdio",
+            "command": "/usr/local/bin/docker",
+            "args": [
+                "run",
+                "-i",
+                "--rm",
+                "--read-only",
+                "-e",
+                "GITHUB_TOKEN",
+                "-e",
+                "GITHUB_BRANCH=main",
+                "ghcr.io/aainternal/aileron-mcp-server:latest",
+                "node",
+                "dist/index.js"
+            ],
+            "env": {
+                "GITHUB_TOKEN": "${input:github_token}"
+            }
+        },
+        "github": {
+            "type": "stdio",
+            "command": "/opt/homebrew/opt/node@22/bin/npx",
+            "args": [
+                "-y",
+                "@modelcontextprotocol/server-github"
+            ],
+            "env": {
+                "GITHUB_PERSONAL_ACCESS_TOKEN": "${input:github_token}"
+            }
+        },
+        "figma-mcp-server": {
+            "type": "stdio",
+            "command": "/usr/local/bin/docker",
+            "args": [
+                "run",
+                "-i",
+                "--rm",
+                "--read-only",
+                "-e",
+                "FIGMA_API_KEY",
+                "ghcr.io/aainternal/figma-mcp-server:latest"
+            ],
+            "env": {
+                "FIGMA_API_KEY": "${input:figma_api_key}"
+            }
+        }
+    }
+}
