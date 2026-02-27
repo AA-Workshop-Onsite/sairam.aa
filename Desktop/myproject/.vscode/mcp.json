@@ -1,0 +1,57 @@
+{
+    "servers": {
+        "aileronmcpserver": {
+            "type": "stdio",
+            "command": "/usr/local/bin/docker",
+            "args": [
+                "run",
+                "-i",
+                "--rm",
+                "--read-only",
+                "-e",
+                "GITHUB_TOKEN",
+                "-e",
+                "GITHUB_BRANCH",
+                "aileron-mcp-server:latest",
+                "node",
+                "dist/index.js"
+            ],
+            "gallery": "https://experimentmcp.data.eastus.azure-apicenter.ms/workspaces/default",
+            "env": {
+                "GITHUB_TOKEN": "${input:github_token}",
+                "GITHUB_BRANCH": "main"
+            }
+        },
+        "github": {
+            "type": "stdio",
+            "command": "/Users/aa278294/.nvm/versions/node/v22.22.0/bin/npx",
+            "args": [
+                "-y",
+                "@modelcontextprotocol/server-github"
+            ],
+            "env": {
+                "GITHUB_PERSONAL_ACCESS_TOKEN": "${input:github_token}"
+            }
+        },
+        "figma": {
+            "url": "https://mcp.figma.com/mcp",
+            "type": "http",
+            "headers": {
+                "X-Figma-Token": "${input:figma_token}"
+            }
+        }
+    },
+    "inputs": [
+        {
+            "id": "github_token",
+            "type": "promptString",
+            "description": "GitHub Personal Access Token with repo access"
+        },
+        {
+            "id": "figma_token",
+            "type": "promptString",
+            "description": "Figma Personal Access Token (starts with figd_)",
+            "password": true
+        }
+    ]
+}
